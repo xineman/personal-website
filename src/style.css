@@ -52,7 +52,17 @@ h1, h2, p, figure { margin: 0; }
 }
 .skip-link:focus { translate: none; }
 
-.masthead { position: relative; z-index: 3; padding: .65rem var(--edge) 0; background: var(--color-route); }
+.masthead {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .35rem .9rem;
+  padding: .65rem var(--edge) 0;
+  background: var(--color-route);
+}
 .masthead__title {
   display: inline-flex;
   align-items: center;
@@ -63,6 +73,30 @@ h1, h2, p, figure { margin: 0; }
 }
 .masthead__title svg { flex: none; }
 .masthead__title:hover { text-decoration: underline; }
+.masthead__modes {
+  display: inline-flex;
+  align-items: center;
+  gap: .15rem;
+  font-size: .81rem;
+}
+.masthead__modes span { color: var(--color-copy); opacity: .55; user-select: none; }
+.masthead__modes button {
+  min-height: 2.75rem;
+  padding: 0 .35rem;
+  border: 0;
+  background: none;
+  color: var(--color-copy);
+  font-weight: 550;
+  cursor: pointer;
+}
+.masthead__modes button:hover { color: var(--color-ink); text-decoration: underline; text-underline-offset: .22em; }
+.masthead__modes button[aria-pressed="true"] {
+  color: var(--color-ink);
+  font-weight: 760;
+  text-decoration: underline;
+  text-underline-offset: .22em;
+}
+.masthead__modes button:focus-visible { outline-offset: -4px; }
 
 .journey { display: grid; grid-template: auto 1fr / minmax(0, 1fr); }
 .cover, .journal { grid-column: 1; position: relative; z-index: 1; }
@@ -183,7 +217,14 @@ h1, h2, p, figure { margin: 0; }
 .journal__footer ul { display: flex; flex-wrap: wrap; gap: .55rem 1.15rem; list-style: none; margin: 0; padding: 0; }
 
 @media (min-width: 1061px) {
-  .masthead { position: absolute; inset: 1.35rem auto auto var(--edge); padding: 0; background: none; }
+  .masthead {
+    position: absolute;
+    inset: 1.35rem auto auto var(--edge);
+    justify-content: flex-start;
+    gap: .75rem;
+    padding: 0;
+    background: none;
+  }
   .masthead__title { position: relative; isolation: isolate; padding: .55rem 1.4rem .55rem .85rem; }
   .masthead__title::before {
     content: "";
@@ -192,6 +233,10 @@ h1, h2, p, figure { margin: 0; }
     z-index: -1;
     background: var(--color-route);
     clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%);
+  }
+  .masthead__modes {
+    padding: 0 .45rem;
+    background: color-mix(in srgb, var(--color-paper) 88%, transparent);
   }
   .cover, .journal { overflow-anchor: none; }
 }

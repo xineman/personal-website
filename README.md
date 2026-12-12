@@ -17,7 +17,7 @@ Run `bun run check` to type-check the application. Run `bun run build` to build 
 
 Run `bun run cf-typegen` after changing Wrangler bindings or compatibility settings, and commit the updated `worker-configuration.d.ts`.
 
-The Worker and Cloudflare branch previews read the `hide-article` flag from the existing Flagship app on each request. When the flag is on, the cover and interactive route remain visible. Wrangler uses a local flag store for development and defaults to showing the journal when the flag has no value.
+The story cover includes a mode switcher to toggle between **Article first** (the scrolling journal synced to the route) and **Route first** (the map-centered overview with short chapter summaries on route pins), also selectable via `?mode=route`.
 
 The journal lives in `content/`. Development and production builds generate `static/route.geojson` and the on-demand ride readings in `static/route-telemetry/`. Run `bun run generate:route` to refresh them after changing the GPX tracks in `data/northcape-4000/gpx/` or the day ranges in `content/article.json`. Commit the updated GeoJSON alongside those changes.
 

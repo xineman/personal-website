@@ -21,11 +21,16 @@ export function greatCircleAngle(a: Coordinates, b: Coordinates) {
   return 2 * Math.asin(Math.sqrt(Math.min(1, angle)));
 }
 
+export type StoryMode = 'article' | 'route';
+
 export interface RouteChapter {
   id: string;
   title: string;
   number: string;
   pin: string;
+  location: string;
+  days: readonly number[];
+  blurb: string;
   coordinates: readonly number[];
   labelSide: string;
 }

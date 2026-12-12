@@ -4,21 +4,40 @@
   import posthog from 'posthog-js';
   import RouteAtlas from '#lib/map/RouteAtlas.svelte';
   import type { ReadingPosition } from '#lib/map/route-progress.js';
-  import type { MapFraming, ScreenPoint } from '#lib/map/route-data.js';
+  import type { MapFraming, RouteChapter, ScreenPoint, StoryMode } from '#lib/map/route-data.js';
   import article from '../../content/article.json';
-  import type { PageProps } from './$types';
-
-  let { data }: PageProps = $props();
-  const articleHidden = $derived(data.articleHidden);
 
   type PhotoPlacement = { after: number; images: string[] };
   type Photo = (typeof article.images)[keyof typeof article.images];
 
   const photosByKey: Readonly<Record<string, Photo | undefined>> = article.images;
   const day = (number: number) => String(number).padStart(2, '0');
-  const chapters = article.chapters.map((chapter, index) => ({ ...chapter, number: day(index + 1) }));
+
+  function summarizeChapter(paragraphs: readonly string[]): string {
+    const first = paragraphs[0]?.trim() ?? '';
+    if (!first) return '';
+    const sentences = first.match(/[^.!?]+[.!?]+/g);
+    if (sentences?.length) {
+      let summary = sentences[0].trim();
+      if (sentences[1] && summary.length + sentences[1].trim().length + 1 <= 220) {
+        summary = `${summary} ${sentences[1].trim()}`;
+      }
+      if (summary.length <= 220) return summary;
+    }
+    if (first.length <= 220) return first;
+    return first.slice(0, 217).replace(/\s+\S*$/, '') + '…';
+  }
+
+  const chapters: RouteChapter[] = article.chapters.map((chapter, index) => ({
+    ...chapter,
+    number: day(index + 1),
+    blurb: summarizeChapter(chapter.paragraphs)
+  }));
   const completedRide: ReadingPosition = { chapter: chapters.length, fraction: 1, percent: 100 };
   const clamp = (value: number) => Math.max(0, Math.min(1, value));
+
+  let storyMode = $state<StoryMode>('article');
+  const articleHidden = $derived(storyMode === 'route');
 
   let position = $state<ReadingPosition>({ chapter: -1, fraction: 0, percent: 0 });
   let framing = $state<MapFraming>();
@@ -44,6 +63,7 @@
   let docked: MediaQueryList;
   let alternating: MediaQueryList;
   let reducedMotion: MediaQueryList;
+  let resize: ResizeObserver | undefined;
 
   function getPhoto(key: string) {
     const photo = photosByKey[key];
@@ -167,7 +187,30 @@
     scheduleReading();
   }
 
+  async function setStoryMode(nextMode: StoryMode, preserveHash = false) {
+    if (nextMode === storyMode) return;
+    if (exploring) await setExploring(false);
+    storyMode = nextMode;
+    posthog.capture('story_mode_changed', { mode: nextMode });
+    posthog.logger.info('Story mode changed', { mode: nextMode });
+    const url = new URL(window.location.href);
+    if (nextMode === 'route') {
+      url.searchParams.set('mode', 'route');
+      if (!preserveHash) url.hash = '';
+    } else {
+      url.searchParams.delete('mode');
+    }
+    history.replaceState(history.state, '', url);
+    if (nextMode === 'route') {
+      position = { chapter: -1, fraction: 0, percent: 0 };
+      if (window.scrollY > 0) window.scrollTo(0, 0);
+    }
+    await tick();
+    scheduleReading();
+  }
+
   async function jumpToChapter(id: string) {
+    if (storyMode === 'route') await setStoryMode('article', true);
     if (exploring) await setExploring(false);
     const heading = document.getElementById(id);
     if (!heading) return;
@@ -186,18 +229,28 @@
     }
   }
 
+  $effect(() => {
+    const node = journal;
+    sections = Array.from(node?.querySelectorAll<HTMLElement>('[data-chapter]') ?? []);
+    if (node && resize) {
+      resize.observe(node);
+      return () => resize?.unobserve(node);
+    }
+  });
+
   onMount(() => {
+    const requestedMode = new URLSearchParams(window.location.search).get('mode');
+    if (requestedMode === 'route' || requestedMode === 'article') storyMode = requestedMode;
     hydrated = true;
     docked = matchMedia('(max-width: 1060px)');
     alternating = matchMedia('(min-width: 1181px)');
     reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-    sections = Array.from(journal?.querySelectorAll<HTMLElement>('[data-chapter]') ?? []);
-    const resize = new ResizeObserver(scheduleReading);
-    if (journal) resize.observe(journal);
+    resize = new ResizeObserver(scheduleReading);
     resize.observe(document.body);
     scheduleReading();
     return () => {
-      resize.disconnect();
+      resize?.disconnect();
+      resize = undefined;
       if (frame !== undefined) cancelAnimationFrame(frame);
       document.documentElement.classList.remove('is-map-exploring');
     };
@@ -242,6 +295,15 @@
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 1v22M1 12h22M12 4.5l4 7.5-4 7.5-4-7.5Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/><path d="M12 4.5 16 12h-4V4.5Z" fill="currentColor"/></svg>
     NorthCape 4000
   </a>
+  <div class="masthead__modes" role="group" aria-label="Page layout">
+    <button type="button" aria-pressed={storyMode === 'article'} onclick={() => void setStoryMode('article')}>
+      Article
+    </button>
+    <span aria-hidden="true">/</span>
+    <button type="button" aria-pressed={storyMode === 'route'} onclick={() => void setStoryMode('route')}>
+      Route
+    </button>
+  </div>
 </header>
 
 <main class="journey" class:is-hydrated={hydrated} class:article-hidden={articleHidden} class:is-paper-hidden={paperHidden} class:is-positioning-paper={positioningPaper} style:--paper-offset={paperOffset}>
@@ -277,7 +339,7 @@
           </div>
         </div>
       </section>
-      {#each chapters as chapter, index (chapter.id)}
+      {#each article.chapters as chapter, index (chapter.id)}
         <section class="story-panel" class:story-panel--right={index % 2 === 1} aria-labelledby={chapter.id} data-chapter>
           <div class="paper-surface">
             <div class="paper-content">

@@ -8,6 +8,7 @@
   import type { GeoJSONSource, JumpToOptions, LngLatBounds, Map as MapLibreMap, MapMouseEvent, MapTouchEvent, Marker } from 'maplibre-gl';
   import RidePopup from './RidePopup.svelte';
   import RoutePhotos from './RoutePhotos.svelte';
+  import RouteStopCard from './RouteStopCard.svelte';
   import article from '../../../content/article.json';
   import photoAnchors from '../../../content/route-photos.json';
   import { earthRadius, type Coordinates, type MapFraming, type RouteChapter, type RouteData, type ScreenPoint } from './route-data.js';
@@ -46,7 +47,7 @@
   let map: MapLibreMap | undefined;
   let routeBounds: LngLatBounds;
   let course: ReturnType<typeof prepareRoute>;
-  const pins: { id: string; marker: Marker }[] = [];
+  const pins: { chapter: RouteChapter; marker: Marker }[] = [];
   let tip: Marker | undefined;
   let previousOrder = 0;
   let previousPosition: Pick<ReadingPosition, 'chapter' | 'fraction'> | undefined;
@@ -86,6 +87,8 @@
   let importingPhotos = $state(false);
   let importAlive = true;
   let placePhotoNearCenter: (() => void) | undefined;
+  let inspectChapterPin: ((coordinates: [number, number]) => void) | undefined;
+  let activeStop = $state<RouteChapter>();
   const uploadUrls = new Set<string>();
   const ridePhotos: RoutePhoto[] = photoAnchors.map(({ key, coordinates, day, time, note }) => {
     const imageKey = key as keyof typeof article.images;
@@ -274,6 +277,7 @@
     if (!map || !mode) return;
     photoPane = layout;
     focusedPhoto = photo;
+    if (photo) activeStop = undefined;
     if (!photo) {
       if (photoOrigin) map.easeTo({ ...photoOrigin, duration: 280 });
       photoOrigin = undefined;
@@ -410,6 +414,7 @@
 
   function showInspection({ order, distance, input }: RideSelection) {
     if (!rideCourse) return;
+    if (input !== 'hover') activeStop = undefined;
     const previous = inspection;
     const window = rideWindow(rideCourse.elevation, distance, profileSpan, previous?.window);
     if (previous?.window === window && previous.distance === distance && previous.order === order && previous.input === input) return;
@@ -470,8 +475,8 @@
     map.easeTo({ center, duration: 200, easing: (t) => t * t * (3 - 2 * t) }, { inspectionPan: center });
   }
 
-  function showProgress(current: ReadingPosition) {
-    if (!map || (current.chapter === previousPosition?.chapter && current.fraction === previousPosition.fraction)) return;
+  function showProgress(current: ReadingPosition, force = false) {
+    if (!map || (!force && current.chapter === previousPosition?.chapter && current.fraction === previousPosition.fraction)) return;
     previousPosition = { chapter: current.chapter, fraction: current.fraction };
     const { order, partial, tip: coordinate } = course.reveal(current);
     if (order !== previousOrder) {
@@ -483,10 +488,10 @@
     });
     if (coordinate) tip?.setLngLat(coordinate);
 
-    const active = articleHidden ? undefined : chapters[Math.min(current.chapter, chapters.length - 1)]?.id;
-    for (const { id, marker } of pins) {
+    const active = articleHidden ? activeStop?.id : chapters[Math.min(current.chapter, chapters.length - 1)]?.id;
+    for (const { chapter, marker } of pins) {
       const element = marker.getElement();
-      if (id === active) element.setAttribute('aria-current', 'location');
+      if (chapter.id === active) element.setAttribute('aria-current', 'location');
       else element.removeAttribute('aria-current');
     }
   }
@@ -507,7 +512,25 @@
   $effect(() => {
     if (!ready) return;
     const current = position;
-    untrack(() => showProgress(current));
+    const hidden = articleHidden;
+    const stopId = activeStop?.id;
+    for (const { chapter, marker } of pins) {
+      marker.getElement().setAttribute('aria-label',
+        hidden ? `View stop summary for ${chapter.pin}` : `${chapter.pin}, ${chapter.title}`);
+    }
+    if (tip) tip.getElement().style.display = hidden ? 'none' : '';
+    if (!hidden && stopId) activeStop = undefined;
+    untrack(() => showProgress(current, true));
+  });
+
+  $effect(() => {
+    if (!ready) return;
+    const hidden = articleHidden;
+    untrack(() => {
+      followsStory = true;
+      followReading(framing);
+      if (hidden) clearInspection();
+    });
   });
 
   $effect(() => {
@@ -610,6 +633,13 @@
           else photoNotice = 'Move the map until the ride route is visible.';
         };
 
+        inspectChapterPin = (coordinates) => {
+          activeStop = undefined;
+          const hit = inspectAt(instance.project(coordinates), 36);
+          if (!mode) onExplore(true);
+          if (hit) void inspect(hit, 'pointer');
+        };
+
         function displayInspection({ order, edge, fraction, input }: InspectionHit) {
           const vertices = rideCourse?.tracks[order]?.vertices;
           if (!vertices) return;
@@ -688,14 +718,13 @@
 
         instance.once('load', () => {
           for (const [index, chapter] of chapters.entries()) {
-            const pin: HTMLElement = document.createElement(articleHidden ? 'button' : 'a');
+            const pin = document.createElement('button');
             const coordinates: [number, number] = [chapter.coordinates[0], chapter.coordinates[1]];
+            pin.type = 'button';
             pin.className = 'chapter-pin';
             pin.classList.toggle('chapter-pin--endpoint', index === 0 || index === chapters.length - 1);
             pin.dataset.labelSide = index === 0 ? 'right' : chapter.labelSide;
-            if (pin instanceof HTMLAnchorElement) pin.href = '#' + chapter.id;
-            if (pin instanceof HTMLButtonElement) pin.type = 'button';
-            pin.setAttribute('aria-label', articleHidden ? `Inspect the route near ${chapter.pin}` : `${chapter.pin}, ${chapter.title}`);
+            pin.setAttribute('aria-label', articleHidden ? `View stop summary for ${chapter.pin}` : `${chapter.pin}, ${chapter.title}`);
 
             const disc = document.createElement('span');
             disc.className = 'chapter-pin__disc';
@@ -712,9 +741,8 @@
                 return;
               }
               if (articleHidden) {
-                const hit = inspectAt(instance.project(coordinates), 36);
-                if (!mode) onExplore(true);
-                if (hit) void inspect(hit, event.detail ? 'pointer' : 'keyboard');
+                clearInspection();
+                activeStop = activeStop?.id === chapter.id ? undefined : chapter;
                 return;
               }
               if (event.button || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
@@ -723,14 +751,15 @@
             });
 
             const marker = new lib.Marker({ element: pin }).setLngLat(coordinates).addTo(instance);
-            pins.push({ id: chapter.id, marker });
+            pins.push({ chapter, marker });
           }
 
           const coordinate = course.reveal(position).tip;
-          if (!articleHidden && coordinate) {
+          if (coordinate) {
             const element = document.createElement('span');
             element.className = 'route-tip';
             element.setAttribute('aria-hidden', 'true');
+            if (articleHidden) element.style.display = 'none';
             tip = new lib.Marker({ element }).setLngLat(coordinate).addTo(instance);
           }
 
@@ -782,6 +811,7 @@
                 return;
               }
               clearInspection();
+              if (articleHidden) activeStop = undefined;
             }
             if (articleHidden) return;
             const feature = routeAt(event.point);
@@ -790,6 +820,12 @@
           });
 
           document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && activeStop) {
+              event.preventDefault();
+              event.stopPropagation();
+              activeStop = undefined;
+              return;
+            }
             if (!mode) return;
             if (event.key === 'Escape' && isInspectionPinned()) {
               event.preventDefault();
@@ -937,6 +973,10 @@
     <span aria-hidden="true">·</span>
     <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>
   </div>
+  {#if articleHidden && activeStop && !photoPane}
+    <RouteStopCard chapter={activeStop} onClose={() => { activeStop = undefined; }} onReadChapter={onChapter}
+      onInspectRoute={() => activeStop && inspectChapterPin?.([activeStop.coordinates[0], activeStop.coordinates[1]])} />
+  {/if}
   {#if exploring && inspection && inspectionAnchor && (inspectionPoint || inspectionPan) && rideCourse && inspectedTrack}
     <RidePopup day={inspectedTrack.feature.properties.day} kind={inspectedTrack.feature.properties.kind}
       {dayDistance} sample={inspectedSample} distance={inspection.distance} window={inspection.window} routeElevation={rideCourse.elevation}
