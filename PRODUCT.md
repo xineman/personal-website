@@ -24,7 +24,7 @@ The current implementation renders one NorthCape 4000 journal with photos and an
 
 ## Evidence on Hand
 
-The NorthCape 4000 journal is a reference for what a finished story can look like. Its manuscript is in `data/article.pdf`, its photographs are in `data/photos/`, and its route recordings are in `data/northcape-4000/gpx/`.
+The NorthCape 4000 journal is a reference for what a finished story can look like. Its manuscript is in `data/northcape-4000/article.pdf`, its raw photographs are in `data/northcape-4000/photos/`, and its route recordings are in `data/northcape-4000/gpx/`.
 
 ## Product Principles
 

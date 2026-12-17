@@ -1,16 +1,14 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
   import { SvelteMap } from 'svelte/reactivity';
-  import { asset } from '$app/paths';
   import { PUBLIC_POSTHOG_HOST, PUBLIC_POSTHOG_KEY } from '$app/env/public';
   import posthog from 'posthog-js';
   import 'maplibre-gl/dist/maplibre-gl.css';
   import type { GeoJSONSource, JumpToOptions, LngLatBounds, Map as MapLibreMap, MapMouseEvent, MapTouchEvent, Marker } from 'maplibre-gl';
   import RidePopup from './RidePopup.svelte';
   import RoutePhotos from './RoutePhotos.svelte';
+  import RoutePreview from './RoutePreview.svelte';
   import RouteStopCard from './RouteStopCard.svelte';
-  import article from '../../../content/article.json';
-  import photoAnchors from '../../../content/route-photos.json';
   import { earthRadius, type Coordinates, type MapFraming, type RouteChapter, type RouteData, type ScreenPoint } from './route-data.js';
   import { mapSpace, photoAnchor, type PhotoBox, type PhotoLayout, type ProjectedPhoto, type RoutePhoto } from './route-photo-layout.js';
   import { readRoutePhotoFile } from './photo-import.js';
@@ -29,6 +27,8 @@
 
   interface Props {
     chapters: RouteChapter[];
+    routeUrl: string;
+    ridePhotos: RoutePhoto[];
     position: ReadingPosition;
     framing: MapFraming | undefined;
     scrollPosition: number;
@@ -41,8 +41,8 @@
     photoPane?: PhotoLayout;
   }
 
-  let { chapters, position, framing, scrollPosition, exploring, articleHidden, onExplore, onReturnCamera, onChapter,
-    ready = $bindable(false), photoPane = $bindable() }: Props = $props();
+  let { chapters, routeUrl, ridePhotos, position, framing, scrollPosition, exploring, articleHidden, onExplore, onReturnCamera,
+    onChapter, ready = $bindable(false), photoPane = $bindable() }: Props = $props();
   let host: HTMLDivElement;
   let map: MapLibreMap | undefined;
   let routeBounds: LngLatBounds;
@@ -51,7 +51,9 @@
   let tip: Marker | undefined;
   let previousOrder = 0;
   let previousPosition: Pick<ReadingPosition, 'chapter' | 'fraction'> | undefined;
-  let unavailable = $state(false);
+  let failure = $state<'webgl' | 'data' | undefined>();
+  let preview = $state.raw<RouteData>();
+  const unavailable = $derived(failure !== undefined);
   let basemapUnavailable = $state(false);
   let zoom = $state(0);
   let mode = false;
@@ -90,12 +92,6 @@
   let inspectChapterPin: ((coordinates: [number, number]) => void) | undefined;
   let activeStop = $state<RouteChapter>();
   const uploadUrls = new Set<string>();
-  const ridePhotos: RoutePhoto[] = photoAnchors.map(({ key, coordinates, day, time, note }) => {
-    const imageKey = key as keyof typeof article.images;
-    const { alt, caption, date, width, height } = article.images[imageKey];
-    return { id: key, src: asset(`assets/${imageKey}.webp`), alt, caption, date, width, height,
-      coordinates: [coordinates[0], coordinates[1]], day, time, note };
-  });
   const photos = $derived([...ridePhotos, ...localPhotos]);
   const minZoom = 0.5;
   const maxZoom = 16;
@@ -538,6 +534,14 @@
     projectPhotos(map, photos);
   });
 
+  // The route object is content-addressed and misses are never cached, so one
+  // request is enough: a changed route arrives at a new path.
+  async function fetchRoute(signal: AbortSignal): Promise<RouteData> {
+    const response = await fetch(routeUrl, { signal });
+    if (!response.ok) throw new Error(`Route GeoJSON request failed: ${response.status} ${routeUrl}`);
+    return response.json() as Promise<RouteData>;
+  }
+
   onMount(() => {
     const controller = new AbortController();
     let observer: IntersectionObserver | undefined;
@@ -551,10 +555,7 @@
             Map, LngLatBounds, Marker, setWorkerUrl
           })),
           import('maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'),
-          fetch(asset('route.geojson'), { signal: controller.signal }).then((response) => {
-            if (!response.ok) throw new Error('Route GeoJSON request failed');
-            return response.json() as Promise<RouteData>;
-          })
+          fetchRoute(controller.signal)
         ]);
         if (controller.signal.aborted) return;
 
@@ -589,11 +590,14 @@
         instance.on('error', (event) => {
           if (!('sourceId' in event)) return;
           if (event.sourceId === 'basemap') basemapUnavailable = true;
-          if (event.sourceId === 'route') unavailable = true;
+          if (event.sourceId === 'route') {
+            failure = 'data';
+            preview = course?.data;
+          }
         });
 
         const routeQuery = { layers: [routeHitLayer] };
-        const telemetryUrl = new URL('route-telemetry/', new URL(asset('route.geojson'), document.baseURI));
+        const telemetryUrl = new URL('route-telemetry/', new URL(routeUrl, document.baseURI));
         const screenPaths = new Map<number, ScreenPoint[]>();
         let profileStatus: 'idle' | 'loading' | 'failed' = 'idle';
 
@@ -918,8 +922,13 @@
         });
         resize = new ResizeObserver(resizeMap);
         resize.observe(host);
-      } catch {
-        if (!controller.signal.aborted) unavailable = true;
+      } catch (error) {
+        if (controller.signal.aborted) return;
+        // A browser without WebGL2 cannot draw a vector map at all. Anything else
+        // means the route data never arrived.
+        failure = error instanceof Error && /webgl/i.test(error.message) ? 'webgl' : 'data';
+        preview = course?.data;
+        console.error('Route map failed to start', error);
       }
     }
 
@@ -949,7 +958,7 @@
   });
 </script>
 
-<div class="map-host" class:exploring bind:this={host} inert={!ready} aria-label="Route from Rovereto to North Cape"></div>
+<div class="map-host" class:exploring bind:this={host} inert={!ready} aria-label="Route map"></div>
 
 {#if ready}
   <div class="map-controls" class:inspecting={exploring && !!inspection && !!(inspectionPoint || inspectionPan)} role="group" aria-label="Map controls">
@@ -1008,10 +1017,15 @@
       {#if !photoPane}<button type="button" disabled={importingPhotos} onclick={() => photoInput?.click()}>Add photos</button>{/if}
     </div>
   {/if}
+{:else if failure === 'webgl' && preview}
+  <div class="map-fallback">
+    <RoutePreview data={preview} label="Route map preview" />
+    <p class="map-status" role="status">This browser can’t draw the interactive map, so the route is shown as a line instead.</p>
+  </div>
 {:else}
   <p class="map-status" role="status">
     {#if unavailable}
-      The map couldn’t load. {#if !articleHidden}<a href="#chapters">Browse the chapters.</a>{/if}
+      The route couldn’t load. {#if !articleHidden}<a href="#chapters">Browse the chapters.</a>{/if}
     {:else}
       Loading route map…
     {/if}
@@ -1113,6 +1127,8 @@
   .attribution a { text-decoration: none; }
   .attribution a:hover { text-decoration: underline; }
   .attribution a:focus-visible { outline-offset: 1px; }
+  .map-fallback { position: absolute; inset: 0; background: var(--color-map-water); }
+  .map-fallback .map-status { max-width: 13rem; }
   .map-status, .basemap-status { right: .65rem; max-width: 11rem; font-size: .78rem; pointer-events: auto; }
   .map-status { top: 1.35rem; }
   .basemap-status { top: 11rem; }

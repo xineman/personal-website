@@ -1,12 +1,6 @@
-import { earthRadius, greatCircleAngle, type Coordinates } from '../src/lib/map/route-data.ts';
-import { isRecordingGap, type ElevationPoint, type RideData, type RideSample } from '../src/lib/map/ride-data.ts';
-
-export interface GpxPoint {
-  coordinates: Coordinates;
-  elevation: number | null;
-  timestamp: number | null;
-  heartRate: number | null;
-}
+import { earthRadius, greatCircleAngle } from '../map/route-data.js';
+import { isRecordingGap, type ElevationPoint, type RideData, type RideSample } from '../map/ride-data.js';
+import type { GpxPoint } from './gpx.js';
 
 const maxInterval = 4;
 const maxSpeed = 95;
