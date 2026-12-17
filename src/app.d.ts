@@ -1,12 +1,11 @@
 // See https://svelte.dev/docs/kit/types#app.d.ts
 // for information about these interfaces
 declare global {
-	namespace App {
-		// interface Error {}
-		// interface Locals {}
-		// interface PageData {}
-		// interface PageState {}
-		// interface Platform {}
+	namespace Cloudflare {
+		interface Env {
+			/** Shared secret for writing stories. A secret in production, a dev var locally. */
+			PUBLISH_TOKEN?: string;
+		}
 	}
 }
 

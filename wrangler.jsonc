@@ -7,9 +7,24 @@
     "binding": "ASSETS",
     "directory": ".svelte-kit/cloudflare"
   },
+  "r2_buckets": [
+    {
+      "binding": "BUCKET",
+      "bucket_name": "trip-stories"
+    }
+  ],
   "workers_dev": true,
   "preview_urls": true,
-  "previews": {},
+  "previews": {
+    // Previews do not inherit production bindings; opt the R2 bucket in
+    // explicitly or every page that reads the manifest crashes with a 500.
+    "r2_buckets": [
+      {
+        "binding": "BUCKET",
+        "bucket_name": "trip-stories"
+      }
+    ]
+  },
   "observability": {
     "enabled": true
   }
