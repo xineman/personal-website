@@ -13,7 +13,7 @@ export interface StorySourceDocument extends Omit<StoryDocument, 'images' | 'rou
 }
 
 export interface PublishObject {
-  /** Object path inside the story, without the `s/<storyId>/` prefix. */
+  /** Object path inside the story, without the `stories/<storyId>/` prefix. */
   key: string;
   body: Uint8Array | string;
 }
@@ -39,7 +39,7 @@ export async function buildStoryBundle(source: StorySourceDocument, read: StoryS
 
   for (const [key, image] of Object.entries(source.images)) {
     const body = await read.photo(image);
-    const path = `img/${await sha256Hex(body)}.webp`;
+    const path = `images/${await sha256Hex(body)}.webp`;
     if (!objects.some((object) => object.key === path)) objects.push({ key: path, body });
     images[key] = {
       alt: image.alt,

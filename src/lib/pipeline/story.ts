@@ -145,7 +145,7 @@ function placements(value: unknown, field: string): StoryPhotoPlacement[] {
 }
 
 const idPattern = /^[a-z0-9][a-z0-9-]{0,63}$/;
-const objectPathPattern = /^(img\/[a-f0-9]{12}\.webp|route\/[a-f0-9]{12}\/route\.geojson)$/;
+const objectPathPattern = /^(images\/[a-f0-9]{12}\.webp|route\/[a-f0-9]{12}\/route\.geojson)$/;
 
 // The publish endpoint is the only way content enters storage, so validation
 // lives here and rejects anything the reader would not be able to render.

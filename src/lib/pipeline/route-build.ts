@@ -73,7 +73,7 @@ export async function buildRoute(source: RouteSource, readFile: (file: string) =
       // Named after the day rather than the GPX file, whose name may hold
       // characters the object key cannot.
       const telemetry = `day-${day.day}-${segment}-${await sha256Hex(payload)}`;
-      files[`route-telemetry/${telemetry}.json`] = payload;
+      files[`telemetry/${telemetry}.json`] = payload;
       profiles[telemetry] = { vertices: data.vertices, elevation: buildElevationProfile(data.samples) };
       features.push({
         type: 'Feature',
@@ -85,7 +85,7 @@ export async function buildRoute(source: RouteSource, readFile: (file: string) =
 
   const elevationPayload = JSON.stringify(profiles);
   const elevation = `elevation-${await sha256Hex(elevationPayload)}`;
-  files[`route-telemetry/${elevation}.json`] = elevationPayload;
+  files[`telemetry/${elevation}.json`] = elevationPayload;
 
   // A gap joins the last point of one day to the first point of the next, which
   // is how a ferry crossing is drawn without inventing a track for it.

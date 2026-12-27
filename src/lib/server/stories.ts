@@ -21,11 +21,11 @@ export interface Manifest {
 }
 
 export function versionKey(id: string, version: string) {
-  return `s/${id}/v/${version}/story.json`;
+  return `stories/${id}/story-${version}.json`;
 }
 
 export function objectUrl(id: string, path: string) {
-  return `/f/s/${id}/${path}`;
+  return `/f/stories/${id}/${path}`;
 }
 
 export async function readManifest(): Promise<Manifest> {
@@ -82,7 +82,7 @@ export async function missingObjects(document: StoryDocument) {
   ];
   const missing: string[] = [];
   for (const path of paths) {
-    if (!await env.BUCKET.head(`s/${document.id}/${path}`)) missing.push(path);
+    if (!await env.BUCKET.head(`stories/${document.id}/${path}`)) missing.push(path);
   }
   return missing;
 }

@@ -597,7 +597,7 @@
         });
 
         const routeQuery = { layers: [routeHitLayer] };
-        const telemetryUrl = new URL('route-telemetry/', new URL(routeUrl, document.baseURI));
+        const telemetryUrl = new URL('telemetry/', new URL(routeUrl, document.baseURI));
         const screenPaths = new Map<number, ScreenPoint[]>();
         let profileStatus: 'idle' | 'loading' | 'failed' = 'idle';
 

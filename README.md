@@ -26,11 +26,11 @@ The story cover includes a mode switcher to toggle between **Article first** (th
 Nothing is rendered at build time. Publishing writes an immutable version and then moves a pointer in the story list:
 
 ```
-manifest.json                               story list and each published version
-s/<storyId>/v/<version>/story.json          the published document
-s/<storyId>/img/<hash>.webp                 photos, content-addressed
-s/<storyId>/route/<build>/route.geojson     simplified geometry
-s/<storyId>/route/<build>/route-telemetry/  ride readings, content-addressed
+manifest.json                                   story list and each published version
+stories/<storyId>/story-<version>.json          the published document, content-addressed
+stories/<storyId>/images/<hash>.webp            photos, content-addressed
+stories/<storyId>/route/<build>/route.geojson   simplified geometry
+stories/<storyId>/route/<build>/telemetry/      ride readings, content-addressed
 ```
 
 Content-addressed objects are served by `/f/<key>` with `cache-control: public, max-age=31536000, immutable`. `/s/<slug>` reads the manifest and the version document, renders on the server, and exposes the published version as its ETag, so republishing shows up immediately without a cache purge. The manifest lives in R2 rather than a database because there is one writer and no accounts yet.

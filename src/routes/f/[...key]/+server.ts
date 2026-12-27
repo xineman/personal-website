@@ -6,10 +6,10 @@ import type { RequestHandler } from './$types';
 const missing = () => new Response(null, { status: 404, headers: { 'cache-control': 'no-store' } });
 
 // Story objects are content-addressed, so they never change and can be cached
-// forever. Anything outside `s/` is off limits, which keeps the story manifest
+// forever. Anything outside `stories/` is off limits, which keeps the story manifest
 // and future private objects unreachable.
 export const GET: RequestHandler = async ({ params }) => {
-  if (!params.key.startsWith('s/')) return missing();
+  if (!params.key.startsWith('stories/')) return missing();
 
   const object = await env.BUCKET.get(params.key);
   if (!object) return missing();

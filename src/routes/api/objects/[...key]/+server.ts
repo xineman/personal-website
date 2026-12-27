@@ -4,7 +4,7 @@ import type { RequestHandler } from './$types';
 
 // Only the object shapes a published document can reference, so a leaked token
 // cannot turn the bucket into general purpose storage.
-const keyPattern = /^s\/[a-z0-9][a-z0-9-]{0,63}\/(img\/[a-f0-9]{12}\.webp|route\/[a-f0-9]{12}\/route\.geojson|route\/[a-f0-9]{12}\/route-telemetry\/[a-z0-9-]{1,80}\.json)$/;
+const keyPattern = /^stories\/[a-z0-9][a-z0-9-]{0,63}\/(images\/[a-f0-9]{12}\.webp|route\/[a-f0-9]{12}\/route\.geojson|route\/[a-f0-9]{12}\/telemetry\/[a-z0-9-]{1,80}\.json)$/;
 const maxBytes = 8 * 1024 * 1024;
 
 const reject = (status: number, error: string) => Response.json({ error }, { status });

@@ -31,7 +31,7 @@ const bundle = await buildStoryBundle(source, {
 const authorization = { authorization: `Bearer ${token}` };
 
 for (const object of bundle.objects) {
-  const key = `s/${bundle.document.id}/${object.key}`;
+  const key = `stories/${bundle.document.id}/${object.key}`;
   const body = typeof object.body === 'string' ? object.body : new Uint8Array(object.body);
   const response = await fetch(`${origin}/api/objects/${key}`, {
     method: 'PUT',
