@@ -77,7 +77,7 @@ export async function publishStory(document: StoryDocument) {
 /** Fails a publish whose object paths were never uploaded. */
 export async function missingObjects(document: StoryDocument) {
   const paths = [
-    ...(document.route ? [document.route.path] : []),
+    document.route.path,
     ...Object.values(document.images).map((image) => image.src)
   ];
   const missing: string[] = [];

@@ -1,6 +1,7 @@
 import { earthRadius, greatCircleAngle } from '../map/route-data.js';
 import { isRecordingGap, type ElevationPoint, type RideData, type RideSample } from '../map/ride-data.js';
 import type { GpxPoint } from './gpx.js';
+import { douglasPeucker } from './simplify.js';
 
 const maxInterval = 4;
 const maxSpeed = 95;
@@ -79,31 +80,19 @@ export function buildElevationProfile(samples: RideSample[]): ElevationPoint[] {
 
   function appendSection() {
     if (!points.length) return;
-    const keep = new Uint8Array(points.length);
-    keep[0] = keep[points.length - 1] = 1;
-    const ranges: [number, number][] = [[0, points.length - 1]];
-    while (ranges.length) {
-      const [first, last] = ranges.pop()!;
-      const [start, low] = points[first];
-      const [end, high] = points[last];
-      let error = 1;
-      let split = first;
-      for (let index = first + 1; index < last; index++) {
-        const [distance, elevation] = points[index];
-        const expected = end === start ? low : low + (high - low) * (distance - start) / (end - start);
-        const difference = Math.abs(elevation - expected);
-        if (difference > error) {
-          error = difference;
-          split = index;
-        }
-      }
-      if (split !== first) {
-        keep[split] = 1;
-        ranges.push([first, split], [split, last]);
-      }
-    }
-    points.forEach((point, index) => { if (keep[index]) profile.push(point); });
+    const section = points;
     points = [];
+    for (const kept of douglasPeucker(section.length, 1, (first, last) => {
+      const [start, low] = section[first];
+      const [end, high] = section[last];
+      return (index) => {
+        const [distance, elevation] = section[index];
+        const expected = end === start ? low : low + (high - low) * (distance - start) / (end - start);
+        return Math.abs(elevation - expected);
+      };
+    })) {
+      profile.push(section[kept]);
+    }
   }
 
   for (const [index, sample] of samples.entries()) {

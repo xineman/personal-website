@@ -49,7 +49,7 @@ export interface StoryDocument {
   afterword: { title: string; paragraphs: string[]; photos: StoryPhotoPlacement[] };
   images: Record<string, StoryImage>;
   photoAnchors: StoryPhotoAnchor[];
-  route: { path: string } | null;
+  route: { path: string };
 }
 
 /** A route photo merged with the image it points at, as the map wants it. */
@@ -68,14 +68,14 @@ export interface StoryPhotoMarker {
 }
 
 /** The document with storage paths resolved into request URLs. */
-export interface Story extends Omit<StoryDocument, 'images'> {
-  images: Record<string, StoryImage & { url: string }>;
+export interface Story extends Omit<StoryDocument, 'images' | 'photoAnchors'> {
+  images: Record<string, Omit<StoryImage, 'src'> & { url: string }>;
   photos: StoryPhotoMarker[];
 }
 
 export function resolveStory(document: StoryDocument, objectUrl: (path: string) => string): Story {
   const images = Object.fromEntries(Object.entries(document.images)
-    .map(([key, image]) => [key, { ...image, url: objectUrl(image.src) }]));
+    .map(([key, { src, ...image }]) => [key, { ...image, url: objectUrl(src) }]));
   const photos = document.photoAnchors.map((anchor): StoryPhotoMarker => {
     const image = images[anchor.key];
     if (!image) throw new Error(`Photo anchor "${anchor.key}" has no image`);
@@ -93,7 +93,9 @@ export function resolveStory(document: StoryDocument, objectUrl: (path: string) 
       note: anchor.note
     };
   });
-  return { ...document, images, photos };
+  // Anchors and object paths are publish-time concerns; readers get URLs only.
+  const { photoAnchors, ...rest } = document;
+  return { ...rest, images, photos };
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -159,7 +161,7 @@ export function parseStoryDocument(value: unknown): StoryDocument {
   const cover = record(input.cover, 'cover');
   const journal = record(input.journal, 'journal');
   const afterwordInput = record(input.afterword, 'afterword');
-  const route = input.route === null || input.route === undefined ? null : record(input.route, 'route');
+  const route = record(input.route, 'route');
 
   const images = Object.fromEntries(Object.entries(record(input.images, 'images')).map(([key, entry]) => {
     const image = record(entry, `images.${key}`);
@@ -175,8 +177,7 @@ export function parseStoryDocument(value: unknown): StoryDocument {
     }];
   }));
 
-  const routePath = route ? text(route.path, 'route.path') : null;
-  if (routePath === null) throw new Error('A story needs a route: the reader cannot render one without it yet');
+  const routePath = text(route.path, 'route.path');
   if (!objectPathPattern.test(routePath)) fail('route.path', 'a route object path');
 
   const chapters = array(input.chapters, 'chapters').map((entry, index) => {

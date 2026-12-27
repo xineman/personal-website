@@ -41,12 +41,13 @@ interface ParsedDay extends RouteDaySource {
 export async function buildRoute(source: RouteSource, readFile: (file: string) => Promise<string>): Promise<RouteArtifacts> {
   if (!source.days.length) throw new Error('A route needs at least one day');
 
-  const days: ParsedDay[] = [];
-  for (const entry of source.days) {
+  // Read and parse in parallel; Promise.all keeps source order, which the
+  // distance accumulation below depends on.
+  const days: ParsedDay[] = await Promise.all(source.days.map(async (entry) => {
     const segments = parseGpx(await readFile(entry.file)).filter((points) => points.length >= 2);
     if (!segments.length) throw new Error(`No track points in ${entry.file}`);
-    days.push({ ...entry, kind: entry.kind ?? 'ride', segments });
-  }
+    return { ...entry, kind: entry.kind ?? 'ride', segments };
+  }));
 
   const files: Record<string, string> = {};
   const profiles: RouteElevationData = {};

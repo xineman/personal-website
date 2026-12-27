@@ -9,7 +9,7 @@ export interface StorySourceImage extends Omit<StoryImage, 'src'> {
 
 export interface StorySourceDocument extends Omit<StoryDocument, 'images' | 'route'> {
   images: Record<string, StorySourceImage>;
-  route: RouteSource | null;
+  route: RouteSource;
 }
 
 export interface PublishObject {
@@ -35,12 +35,23 @@ export interface StorySourceFiles {
 // photo derivation (sharp here, canvas later) stays behind the reader.
 export async function buildStoryBundle(source: StorySourceDocument, read: StorySourceFiles): Promise<StoryBundle> {
   const objects: PublishObject[] = [];
+  const seen = new Set<string>();
   const images: Record<string, StoryImage> = {};
 
-  for (const [key, image] of Object.entries(source.images)) {
+  // Derive every photo up front and in parallel — encoding dominates publish
+  // time. Promise.all keeps source order, so object order stays deterministic.
+  const derived = await Promise.all(Object.entries(source.images).map(async ([key, image]) => {
     const body = await read.photo(image);
     const path = `images/${await sha256Hex(body)}.webp`;
-    if (!objects.some((object) => object.key === path)) objects.push({ key: path, body });
+    return { key, image, body, path };
+  }));
+
+  for (const { key, image, body, path } of derived) {
+    // Identical bytes hash to the same path, so duplicates upload once.
+    if (!seen.has(path)) {
+      seen.add(path);
+      objects.push({ key: path, body });
+    }
     images[key] = {
       alt: image.alt,
       caption: image.caption,
@@ -51,12 +62,8 @@ export async function buildStoryBundle(source: StorySourceDocument, read: StoryS
     };
   }
 
-  let route: { path: string } | null = null;
-  if (source.route) {
-    const artifacts = await buildRoute(source.route, read.gpx);
-    route = { path: artifacts.path };
-    for (const [key, body] of Object.entries(artifacts.objects)) objects.push({ key, body });
-  }
+  const artifacts = await buildRoute(source.route, read.gpx);
+  for (const [key, body] of Object.entries(artifacts.objects)) objects.push({ key, body });
 
-  return { document: { ...source, images, route }, objects };
+  return { document: { ...source, images, route: { path: artifacts.path } }, objects };
 }
