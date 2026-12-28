@@ -2,10 +2,12 @@
   import RouteMap from './RouteMap.svelte';
   import type { MapFraming, RouteChapter, ScreenPoint } from './route-data.js';
   import type { ReadingPosition } from './route-progress.js';
-  import type { PhotoLayout } from './route-photo-layout.js';
+  import type { PhotoLayout, RoutePhoto } from './route-photo-layout.js';
 
   interface Props {
     chapters: RouteChapter[];
+    routeUrl: string;
+    ridePhotos: RoutePhoto[];
     position: ReadingPosition;
     framing: MapFraming | undefined;
     scrollPosition: number;
@@ -18,9 +20,9 @@
     toggle?: HTMLButtonElement;
   }
 
-  let { chapters, position, framing, scrollPosition, exploring, articleHidden, onExplore, onReturnCamera, onChapter, element = $bindable(), toggle = $bindable() }: Props = $props();
+  let { chapters, routeUrl, ridePhotos, position, framing, scrollPosition, exploring, articleHidden, onExplore, onReturnCamera, onChapter, element = $bindable(), toggle = $bindable() }: Props = $props();
   const active = $derived(chapters[Math.min(position.chapter, chapters.length - 1)]);
-  const place = $derived(position.percent === 100 ? 'North Cape reached' : active?.title ?? 'Rovereto to North Cape');
+  const place = $derived(position.percent === 100 ? 'Route complete' : active?.title ?? 'Route overview');
   const onRight = $derived(!articleHidden && (position.chapter % 2 === 1 || position.chapter >= chapters.length));
   const returnLabel = $derived(articleHidden ? 'Back to overview' : 'Back to story');
   let ready = $state(false);
@@ -32,7 +34,7 @@
     class:photo-fullscreen={photoPane === 'fullscreen'}
     role={exploring ? 'dialog' : undefined} aria-modal={exploring ? true : undefined}
     aria-label="Interactive map of the ride" aria-describedby={exploring && !photoPane ? 'map-gesture' : undefined}>
-    <RouteMap {chapters} {position} {framing} {scrollPosition} {exploring} {articleHidden} {onExplore} {onReturnCamera} {onChapter}
+    <RouteMap {chapters} {routeUrl} {ridePhotos} {position} {framing} {scrollPosition} {exploring} {articleHidden} {onExplore} {onReturnCamera} {onChapter}
       bind:ready bind:photoPane />
 
     {#if ready}

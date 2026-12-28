@@ -1,0 +1,4 @@
+# Shared secret for publishing. Set the same value with `wrangler secret put PUBLISH_TOKEN`.
+PUBLISH_TOKEN=
+# Where `bun run publish:story` sends a story.
+STORY_ORIGIN=http://localhost:8787

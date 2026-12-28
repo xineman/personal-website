@@ -1,4 +1,24 @@
 {
+  "id": "northcape-4000",
+  "slug": "northcape-4000",
+  "title": "NorthCape 4000",
+  "description": "A firsthand account of the 2022 NorthCape 4000, from Rovereto to North Cape, with an interactive route and photos from the ride.",
+  "cover": {
+    "heading": [
+      "The long",
+      "way north"
+    ],
+    "subtitle": "From the Italian Alps to the edge of Europe by bicycle.",
+    "facts": [
+      "≈3,825 km",
+      "22 days",
+      "2022"
+    ]
+  },
+  "journal": {
+    "heading": "Rovereto to North Cape",
+    "hint": "Scroll the story to trace the ride. Choose a map stop to jump to its chapter."
+  },
   "intro": [
     "This summer I participated in NorthCape4000 – an organized ultradistance cycling event. There are more than 300 participants, and to qualify as a finisher, you need to complete the provided 4000 km route on your bike in 22 days. It means, that on average, you have to ride 180 km daily.",
     "The event started on the 23rd of July in Rovereto in Italy and finished at the most northern point of continental Europe – North Cape in Norway. Route crossed many countries: Austria, Switzerland, Germany, Chechia, Sweden and Finland. During the event, I had many challenges and difficulties, but I enjoyed it a lot: I met many people, I rested from my work and daily routine, and in general – I did not have to think about anything except where to eat and where to sleep."
@@ -258,21 +278,32 @@
       ]
     }
   ],
-  "afterword": [
-    "We got our stamps, bought some souvenirs in the shop and went to the restaurant. We spent a few hours sitting and chatting there and decided how we were going to return home now and where to sleep that night. Again, Matteo did a good job there. He found a ship to Tromso, where then we could stay for some time and take flights back home.",
-    "Also, he found out that a friend of his relative works in the visitor center, and they allowed us to stay in their apartment in Honninsvag for the night. They did not have a nice room for the guests, but we happily agreed to sleep in the laundry room on the floor – it was much better than outside.",
-    "Then we tried to negotiate with bus drivers about giving us a lift back to the town, but none of them had space for us with bikes, so in the end we had to ride 33 kilometers back. It was not that hard, but again it started to rain and we got a bit wet. Around 8 we arrived at the house, prepared our place for sleep, went outside for dinner, and fell asleep.",
-    "The next day we needed to wake up early since the ship was leaving around 5:30. When we came to the port, we were surprised how small it was, and when our huge ship arrived, it looked even more strange.",
-    "The way to Tromso would take around 15 hours, and initially, we considered reserving a room, but it was quite expensive, and the ticket itself wasn’t cheap. So we just stayed in the common area at the front of the ship. The views were very beautiful, but when we entered the open sea, I started to feel bad. Luckily, on the back of the ship, there was a big terrace, and I tried to spend most of the time there in the fresh air together with Paul.",
-    "We made a lot of stops in very beautiful places, and every time I was surprised at how small were the ports compared to the ship. Around 20 o’clock we arrived at Tromso, when it was getting darker already. Together with other participants who took the same ship, we headed to the same hotel nearby, quickly checked in, and finally lay down. Matteo had a flight the next morning, and we with Paul decided to stay for one more night to see the town and rest.",
-    "In the morning Matteo came to us to say goodbye. We hugged, said a few words to each other and he left. And I again fell asleep. We also asked him where he plans to get a box for the bike, and he told us that there is a huge commercial center with sports shops near the airport, so maybe we can ask for a box there and then walk to the airport.",
-    "I woke up in the afternoon already and went for a walk around the city. I’ve been there a few years ago already in winter, and now there was perfect sunny weather. The center is quite small there, but I really enjoyed walking at the quay near the modern buildings. I even thought that it would be great to live there.",
-    "In the evening we met with Paul and wanted to eat dinner together, but we could not find anything nice and not expensive at the same time. We found a beer place, where they did not have any food, but the barman told us that we could bring the food from other places there as long as we ordered a beer. So we ordered shawarmas across the road, returned there, and had a nice relaxed evening.",
-    "The next morning we had our flight to Oslo. We left the hotel a bit earlier, rode to that shopping center Matteo told us about, found the boxes in one of the sports shops, and walked for 15 minutes to the airport. In Oslo, Paul planned to take a bus with transfers to Paris, and I wanted to stay for a few nights to see the city, visit my friend Max, and then take a flight to Madrid.",
-    "We checked in our bikes without any issues. The flight took a few hours, and in Oslo, we took the quite expensive, but quick train from the airport to the train station. And there our journey together has come to an end. We stayed for some time there while waiting for Max and then we said goodbye to each other: Paul headed to the bus station and we with Max to my hostel. I put my bike there and we went to a pub to drink some beer and eat something.",
-    "Next day we went to the beach together with Max and his girlfriend, spent a nice afternoon there, and in the evening I said goodbye to them too. The next morning Max helped me to bring by bike to the train station and from there I went back to the airport and took a direct flight home.",
-    "It truly was one of the best and longest adventures of my life. At the beginning I wasn’t sure if I would make it to the end in time, but I quickly adapted to that routine and did not feel difficulties anymore. But when I returned home at the same time it was very nice to not worry about where I will sleep and the minimal distance to ride for the day. I finished this article 1.5 years after finishing that journey, so I could forget some details, but I plan to make a similar trip this summer, and this time I will try to write notes daily. If someone doubts about joining something like this – I can really recommend doing it."
-  ],
+  "afterword": {
+    "title": "The way home",
+    "paragraphs": [
+      "We got our stamps, bought some souvenirs in the shop and went to the restaurant. We spent a few hours sitting and chatting there and decided how we were going to return home now and where to sleep that night. Again, Matteo did a good job there. He found a ship to Tromso, where then we could stay for some time and take flights back home.",
+      "Also, he found out that a friend of his relative works in the visitor center, and they allowed us to stay in their apartment in Honninsvag for the night. They did not have a nice room for the guests, but we happily agreed to sleep in the laundry room on the floor – it was much better than outside.",
+      "Then we tried to negotiate with bus drivers about giving us a lift back to the town, but none of them had space for us with bikes, so in the end we had to ride 33 kilometers back. It was not that hard, but again it started to rain and we got a bit wet. Around 8 we arrived at the house, prepared our place for sleep, went outside for dinner, and fell asleep.",
+      "The next day we needed to wake up early since the ship was leaving around 5:30. When we came to the port, we were surprised how small it was, and when our huge ship arrived, it looked even more strange.",
+      "The way to Tromso would take around 15 hours, and initially, we considered reserving a room, but it was quite expensive, and the ticket itself wasn’t cheap. So we just stayed in the common area at the front of the ship. The views were very beautiful, but when we entered the open sea, I started to feel bad. Luckily, on the back of the ship, there was a big terrace, and I tried to spend most of the time there in the fresh air together with Paul.",
+      "We made a lot of stops in very beautiful places, and every time I was surprised at how small were the ports compared to the ship. Around 20 o’clock we arrived at Tromso, when it was getting darker already. Together with other participants who took the same ship, we headed to the same hotel nearby, quickly checked in, and finally lay down. Matteo had a flight the next morning, and we with Paul decided to stay for one more night to see the town and rest.",
+      "In the morning Matteo came to us to say goodbye. We hugged, said a few words to each other and he left. And I again fell asleep. We also asked him where he plans to get a box for the bike, and he told us that there is a huge commercial center with sports shops near the airport, so maybe we can ask for a box there and then walk to the airport.",
+      "I woke up in the afternoon already and went for a walk around the city. I’ve been there a few years ago already in winter, and now there was perfect sunny weather. The center is quite small there, but I really enjoyed walking at the quay near the modern buildings. I even thought that it would be great to live there.",
+      "In the evening we met with Paul and wanted to eat dinner together, but we could not find anything nice and not expensive at the same time. We found a beer place, where they did not have any food, but the barman told us that we could bring the food from other places there as long as we ordered a beer. So we ordered shawarmas across the road, returned there, and had a nice relaxed evening.",
+      "The next morning we had our flight to Oslo. We left the hotel a bit earlier, rode to that shopping center Matteo told us about, found the boxes in one of the sports shops, and walked for 15 minutes to the airport. In Oslo, Paul planned to take a bus with transfers to Paris, and I wanted to stay for a few nights to see the city, visit my friend Max, and then take a flight to Madrid.",
+      "We checked in our bikes without any issues. The flight took a few hours, and in Oslo, we took the quite expensive, but quick train from the airport to the train station. And there our journey together has come to an end. We stayed for some time there while waiting for Max and then we said goodbye to each other: Paul headed to the bus station and we with Max to my hostel. I put my bike there and we went to a pub to drink some beer and eat something.",
+      "Next day we went to the beach together with Max and his girlfriend, spent a nice afternoon there, and in the evening I said goodbye to them too. The next morning Max helped me to bring by bike to the train station and from there I went back to the airport and took a direct flight home.",
+      "It truly was one of the best and longest adventures of my life. At the beginning I wasn’t sure if I would make it to the end in time, but I quickly adapted to that routine and did not feel difficulties anymore. But when I returned home at the same time it was very nice to not worry about where I will sleep and the minimal distance to ride for the day. I finished this article 1.5 years after finishing that journey, so I could forget some details, but I plan to make a similar trip this summer, and this time I will try to write notes daily. If someone doubts about joining something like this – I can really recommend doing it."
+    ],
+    "photos": [
+      {
+        "after": 5,
+        "images": [
+          "ship-to-tromso"
+        ]
+      }
+    ]
+  },
   "images": {
     "swedish-shelter": {
       "alt": "A campfire in front of a wooden shelter with a loaded bicycle inside",
@@ -280,7 +311,7 @@
       "date": "31 July",
       "width": 960,
       "height": 1280,
-      "source": "data/photos/PXL_20220731_213235171.MP.jpg"
+      "file": "PXL_20220731_213235171.MP.jpg"
     },
     "late-ride": {
       "alt": "The author riding beside water as the sun dips towards the horizon",
@@ -288,7 +319,7 @@
       "date": "9 August",
       "width": 960,
       "height": 1280,
-      "source": "data/photos/PXL_20220809_182641165.MP.jpg"
+      "file": "PXL_20220809_182641165.MP.jpg"
     },
     "sauna-interior": {
       "alt": "The stone hearth inside a small wooden sauna",
@@ -296,7 +327,7 @@
       "date": "9 August",
       "width": 960,
       "height": 1280,
-      "source": "data/photos/PXL_20220809_194759345.jpg"
+      "file": "PXL_20220809_194759345.jpg"
     },
     "late-stop": {
       "alt": "A roadside petrol station under deep blue clouds",
@@ -304,7 +335,7 @@
       "date": "9 August",
       "width": 960,
       "height": 1280,
-      "source": "data/photos/PXL_20220809_195320175.MP.jpg"
+      "file": "PXL_20220809_195320175.MP.jpg"
     },
     "lapland-evening": {
       "alt": "The author in a bike helmet outside at dusk",
@@ -312,7 +343,7 @@
       "date": "9 August",
       "width": 960,
       "height": 1280,
-      "source": "data/photos/PXL_20220809_195400646.MP.jpg"
+      "file": "PXL_20220809_195400646.MP.jpg"
     },
     "handlebars": {
       "alt": "The view down at bikepacking bags and a hand on the handlebar",
@@ -320,7 +351,7 @@
       "date": "10 August",
       "width": 960,
       "height": 1280,
-      "source": "data/photos/PXL_20220810_103642923.MP.jpg"
+      "file": "PXL_20220810_103642923.MP.jpg"
     },
     "lake-cabin": {
       "alt": "A loaded touring bike at a cabin overlooking a lake",
@@ -328,7 +359,7 @@
       "date": "10 August",
       "width": 960,
       "height": 1280,
-      "source": "data/photos/PXL_20220810_190217156.jpg"
+      "file": "PXL_20220810_190217156.jpg"
     },
     "norway-rainbow": {
       "alt": "A rainbow over a fjord and open hills in northern Norway",
@@ -336,7 +367,7 @@
       "date": "11 August",
       "width": 1680,
       "height": 1260,
-      "source": "data/photos/PXL_20220811_150156256.jpg"
+      "file": "PXL_20220811_150156256.jpg"
     },
     "island-road": {
       "alt": "A coastal road beside steep green slopes and water on Magerøya",
@@ -344,7 +375,7 @@
       "date": "12 August",
       "width": 960,
       "height": 1280,
-      "source": "data/photos/PXL_20220812_135454342.jpg"
+      "file": "PXL_20220812_135454342.jpg"
     },
     "finish-breakfast": {
       "alt": "A tray of salmon with lemon at the hotel breakfast",
@@ -352,7 +383,7 @@
       "date": "13 August",
       "width": 960,
       "height": 1280,
-      "source": "data/photos/PXL_20220813_051610177.jpg"
+      "file": "PXL_20220813_051610177.jpg"
     },
     "ship-to-tromso": {
       "alt": "A Norwegian flag above the wake of a ship in a fjord",
@@ -360,15 +391,236 @@
       "date": "14 August",
       "width": 960,
       "height": 1280,
-      "source": "data/photos/PXL_20220814_142458412.MP.jpg"
+      "file": "PXL_20220814_142458412.MP.jpg"
     }
   },
-  "afterwordPhotos": [
+  "photoAnchors": [
     {
-      "after": 5,
-      "images": [
-        "ship-to-tromso"
-      ]
+      "key": "swedish-shelter",
+      "coordinates": [
+        15.10593,
+        57.75111
+      ],
+      "day": 9,
+      "time": "23:32",
+      "note": "Around 2 km off the recorded route"
+    },
+    {
+      "key": "late-ride",
+      "coordinates": [
+        26.8730531,
+        67.9856722
+      ],
+      "day": 18,
+      "time": "21:26"
+    },
+    {
+      "key": "sauna-interior",
+      "coordinates": [
+        27.1205488,
+        68.1001391
+      ],
+      "day": 18,
+      "time": "22:47"
+    },
+    {
+      "key": "late-stop",
+      "coordinates": [
+        27.1205975,
+        68.0999745
+      ],
+      "day": 18,
+      "time": "22:53"
+    },
+    {
+      "key": "lapland-evening",
+      "coordinates": [
+        27.12076,
+        68.1003
+      ],
+      "day": 18,
+      "time": "22:54"
+    },
+    {
+      "key": "handlebars",
+      "coordinates": [
+        27.5404069,
+        68.6567535
+      ],
+      "day": 19,
+      "time": "13:36"
+    },
+    {
+      "key": "lake-cabin",
+      "coordinates": [
+        26.45968,
+        69.35511
+      ],
+      "day": 19,
+      "time": "22:02"
+    },
+    {
+      "key": "norway-rainbow",
+      "coordinates": [
+        24.9191416,
+        70.1156092
+      ],
+      "day": 20,
+      "time": "17:01"
+    },
+    {
+      "key": "island-road",
+      "coordinates": [
+        25.7688195,
+        70.9804664
+      ],
+      "day": 21,
+      "time": "15:54"
+    },
+    {
+      "key": "finish-breakfast",
+      "coordinates": [
+        25.96705,
+        70.98476
+      ],
+      "day": 22,
+      "time": "07:16",
+      "note": "Near the start of the recorded ride"
     }
-  ]
+  ],
+  "route": {
+    "days": [
+      {
+        "day": 1,
+        "chapter": "the-alps",
+        "file": "day-01.gpx"
+      },
+      {
+        "day": 2,
+        "chapter": "the-alps",
+        "file": "day-02.gpx"
+      },
+      {
+        "day": 3,
+        "chapter": "the-alps",
+        "file": "day-03.gpx"
+      },
+      {
+        "day": 4,
+        "chapter": "central-europe",
+        "file": "day-04.gpx"
+      },
+      {
+        "day": 5,
+        "chapter": "central-europe",
+        "file": "day-05.gpx"
+      },
+      {
+        "day": 6,
+        "chapter": "central-europe",
+        "file": "day-06a.gpx"
+      },
+      {
+        "day": 6,
+        "chapter": "central-europe",
+        "file": "day-06b.gpx"
+      },
+      {
+        "day": 7,
+        "chapter": "central-europe",
+        "file": "day-07a.gpx"
+      },
+      {
+        "day": 7,
+        "chapter": "central-europe",
+        "file": "day-07b-official.gpx",
+        "kind": "official"
+      },
+      {
+        "day": 8,
+        "chapter": "sweden",
+        "file": "day-08.gpx"
+      },
+      {
+        "day": 9,
+        "chapter": "sweden",
+        "file": "day-09.gpx"
+      },
+      {
+        "day": 10,
+        "chapter": "sweden",
+        "file": "day-10.gpx"
+      },
+      {
+        "day": 11,
+        "chapter": "sweden",
+        "file": "day-11.gpx"
+      },
+      {
+        "day": 12,
+        "chapter": "sweden",
+        "file": "day-12.gpx"
+      },
+      {
+        "day": 13,
+        "chapter": "finland",
+        "file": "day-13.gpx"
+      },
+      {
+        "day": 14,
+        "chapter": "finland",
+        "file": "day-14.gpx"
+      },
+      {
+        "day": 15,
+        "chapter": "finland",
+        "file": "day-15.gpx"
+      },
+      {
+        "day": 16,
+        "chapter": "finland",
+        "file": "day-16.gpx"
+      },
+      {
+        "day": 17,
+        "chapter": "arctic-circle",
+        "file": "day-17.gpx"
+      },
+      {
+        "day": 18,
+        "chapter": "arctic-circle",
+        "file": "day-18.gpx"
+      },
+      {
+        "day": 19,
+        "chapter": "arctic-circle",
+        "file": "day-19.gpx"
+      },
+      {
+        "day": 20,
+        "chapter": "arctic-circle",
+        "file": "day-20.gpx"
+      },
+      {
+        "day": 21,
+        "chapter": "north-cape",
+        "file": "day-21.gpx"
+      },
+      {
+        "day": 22,
+        "chapter": "north-cape",
+        "file": "day-22a.gpx"
+      }
+    ],
+    "gaps": [
+      {
+        "afterDay": 7,
+        "kind": "ferry"
+      },
+      {
+        "afterDay": 12,
+        "kind": "ferry"
+      }
+    ]
+  }
 }
